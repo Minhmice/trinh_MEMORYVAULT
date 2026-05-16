@@ -1,0 +1,278 @@
+{
+  "directed": false,
+  "multigraph": false,
+  "graph": {},
+  "nodes": [
+    {
+      "label": "next-env.d.ts",
+      "file_type": "code",
+      "source_file": "c:\\Users\\minhmice\\Documents\\projects\\trinh_MEMORYVAULT\\next-env.d.ts",
+      "source_location": "L1",
+      "id": "next_env_d",
+      "community": 4
+    },
+    {
+      "label": "next.config.ts",
+      "file_type": "code",
+      "source_file": "next.config.ts",
+      "source_location": "L1",
+      "id": "next_config",
+      "community": 5
+    },
+    {
+      "label": "layout.tsx",
+      "file_type": "code",
+      "source_file": "src\\app\\layout.tsx",
+      "source_location": "L1",
+      "id": "layout",
+      "community": 3
+    },
+    {
+      "label": "RootLayout()",
+      "file_type": "code",
+      "source_file": "src\\app\\layout.tsx",
+      "source_location": "L21",
+      "id": "layout_rootlayout",
+      "community": 3
+    },
+    {
+      "label": "page.tsx",
+      "file_type": "code",
+      "source_file": "src\\app\\write\\page.tsx",
+      "source_location": "L1",
+      "id": "page",
+      "community": 1
+    },
+    {
+      "label": "Home()",
+      "file_type": "code",
+      "source_file": "src\\app\\page.tsx",
+      "source_location": "L3",
+      "id": "page_home",
+      "community": 1
+    },
+    {
+      "label": "WritePage()",
+      "file_type": "code",
+      "source_file": "src\\app\\write\\page.tsx",
+      "source_location": "L4",
+      "id": "page_writepage",
+      "community": 1
+    },
+    {
+      "label": "home-hero.tsx",
+      "file_type": "code",
+      "source_file": "c:\\Users\\minhmice\\Documents\\projects\\trinh_MEMORYVAULT\\src\\components\\home-hero.tsx",
+      "source_location": "L1",
+      "id": "home_hero",
+      "community": 2
+    },
+    {
+      "label": "HomeHero()",
+      "file_type": "code",
+      "source_file": "c:\\Users\\minhmice\\Documents\\projects\\trinh_MEMORYVAULT\\src\\components\\home-hero.tsx",
+      "source_location": "L8",
+      "id": "home_hero_homehero",
+      "community": 2
+    },
+    {
+      "label": "button.tsx",
+      "file_type": "code",
+      "source_file": "src\\components\\ui\\button.tsx",
+      "source_location": "L1",
+      "id": "button",
+      "community": 0
+    },
+    {
+      "label": "cn()",
+      "file_type": "code",
+      "source_file": "src\\components\\ui\\button.tsx",
+      "source_location": "L52",
+      "id": "button_cn",
+      "community": 0
+    },
+    {
+      "label": "gsap.ts",
+      "file_type": "code",
+      "source_file": "src\\lib\\gsap.ts",
+      "source_location": "L1",
+      "id": "gsap",
+      "community": 2
+    },
+    {
+      "label": "utils.ts",
+      "file_type": "code",
+      "source_file": "src\\lib\\utils.ts",
+      "source_location": "L1",
+      "id": "utils",
+      "community": 0
+    },
+    {
+      "label": "cn()",
+      "file_type": "code",
+      "source_file": "src\\lib\\utils.ts",
+      "source_location": "L4",
+      "id": "utils_cn",
+      "community": 0
+    }
+  ],
+  "links": [
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src\\app\\layout.tsx",
+      "source_location": "L21",
+      "weight": 1.0,
+      "_src": "layout",
+      "_tgt": "layout_rootlayout",
+      "source": "layout",
+      "target": "layout_rootlayout",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "src\\app\\page.tsx",
+      "source_location": "L1",
+      "weight": 1.0,
+      "_src": "page",
+      "_tgt": "home_hero",
+      "source": "page",
+      "target": "home_hero",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src\\app\\page.tsx",
+      "source_location": "L3",
+      "weight": 1.0,
+      "_src": "page",
+      "_tgt": "page_home",
+      "source": "page",
+      "target": "page_home",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "src\\app\\write\\page.tsx",
+      "source_location": "L2",
+      "weight": 1.0,
+      "_src": "page",
+      "_tgt": "button",
+      "source": "page",
+      "target": "button",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src\\app\\write\\page.tsx",
+      "source_location": "L4",
+      "weight": 1.0,
+      "_src": "page",
+      "_tgt": "page_writepage",
+      "source": "page",
+      "target": "page_writepage",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "c:\\Users\\minhmice\\Documents\\projects\\trinh_MEMORYVAULT\\src\\components\\home-hero.tsx",
+      "source_location": "L5",
+      "weight": 1.0,
+      "_src": "home_hero",
+      "_tgt": "button",
+      "source": "home_hero",
+      "target": "button",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "c:\\Users\\minhmice\\Documents\\projects\\trinh_MEMORYVAULT\\src\\components\\home-hero.tsx",
+      "source_location": "L6",
+      "weight": 1.0,
+      "_src": "home_hero",
+      "_tgt": "gsap",
+      "source": "home_hero",
+      "target": "gsap",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "c:\\Users\\minhmice\\Documents\\projects\\trinh_MEMORYVAULT\\src\\components\\home-hero.tsx",
+      "source_location": "L8",
+      "weight": 1.0,
+      "_src": "home_hero",
+      "_tgt": "home_hero_homehero",
+      "source": "home_hero",
+      "target": "home_hero_homehero",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "src\\components\\ui\\button.tsx",
+      "source_location": "L1",
+      "weight": 1.0,
+      "_src": "button",
+      "_tgt": "button",
+      "source": "button",
+      "target": "button",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "src\\components\\ui\\button.tsx",
+      "source_location": "L4",
+      "weight": 1.0,
+      "_src": "button",
+      "_tgt": "utils",
+      "source": "button",
+      "target": "utils",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src\\components\\ui\\button.tsx",
+      "source_location": "L52",
+      "weight": 1.0,
+      "_src": "button",
+      "_tgt": "button_cn",
+      "source": "button",
+      "target": "button_cn",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports_from",
+      "confidence": "EXTRACTED",
+      "source_file": "src\\lib\\gsap.ts",
+      "source_location": "L1",
+      "weight": 1.0,
+      "_src": "gsap",
+      "_tgt": "gsap",
+      "source": "gsap",
+      "target": "gsap",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src\\lib\\utils.ts",
+      "source_location": "L4",
+      "weight": 1.0,
+      "_src": "utils",
+      "_tgt": "utils_cn",
+      "source": "utils",
+      "target": "utils_cn",
+      "confidence_score": 1.0
+    }
+  ],
+  "hyperedges": []
+}

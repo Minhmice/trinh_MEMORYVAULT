@@ -76,17 +76,20 @@ Mục tiêu không phải “Google Form đẹp hơn”, mà tạo không gian k
 
 Nike · PlayStation · Spotify · SpaceX · FIFA Ultimate Team · Linear · Framer
 
-### Color palette
+### Color palette (EA Sports FC)
 
 | Token | Hex | Role |
 |-------|-----|------|
-| Base | `#050505`, `#0B0F17`, `#101826` | Background layers |
-| Electric blue | `#4DA3FF` | Primary |
-| Football green | `#49D17D` | Accent |
-| Soft silver | `#D9E1F2` | Foreground |
-| Memory highlight | `#FFB86B` | Warm emphasis |
+| FC Black | `#111111` | Background |
+| FC Black elevated | `#1A1A1A` | Cards, popovers |
+| FC Black surface | `#242424` | Muted, secondary |
+| FC Lime | `#00FF66` | Primary, accent, ring (electric green) |
+| FC Lime glow | `#5AFF9A` | Highlights |
+| FC Green deep | `#004D26` | Background pattern accent |
+| FC White | `#FFFFFF` | Foreground, text |
+| FC Muted | `#A3A3A3` | Secondary text |
 
-CSS variables: `src/app/globals.css` (`.dark`).
+CSS variables: `src/app/globals.css` (`--fc-*` tokens).
 
 ### Typography
 

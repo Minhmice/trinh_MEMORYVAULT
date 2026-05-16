@@ -27,7 +27,7 @@ export function HomeHero() {
       className="relative flex min-h-[100dvh] flex-col items-center justify-center gap-10 overflow-hidden px-6 py-24"
     >
       <div
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top,#4da3ff22,transparent_55%)]"
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top,color-mix(in_srgb,var(--primary)_18%,transparent),transparent_55%)]"
         aria-hidden
       />
       <div className="relative z-10 flex max-w-2xl flex-col items-center gap-8 text-center">

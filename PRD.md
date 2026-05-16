@@ -121,29 +121,33 @@ Không nên:
 
 ## Color Palette
 
-### Base
+### Base (EA Sports FC)
 
-* #050505
-* #0B0F17
-* #101826
+* #111111 — FC Black (background)
+* #1A1A1A — elevated surfaces
+* #242424 — cards / muted surfaces
 
 ### Accent
 
-Electric blue:
+Electric neon green (primary — **not** yellow `#CCFF00`):
 
-* #4DA3FF
+* #00FF66
 
-Football green:
+Lime glow (highlight):
 
-* #49D17D
+* #5AFF9A
 
-Soft silver:
+Deep green (background pattern):
 
-* #D9E1F2
+* #004D26
 
-Warm memory highlight:
+Text:
 
-* #FFB86B
+* #FFFFFF
+
+Muted text:
+
+* #A3A3A3
 
 ---
 
