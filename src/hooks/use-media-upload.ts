@@ -10,19 +10,20 @@ import {
 } from "@/lib/write/actions";
 import { UPLOAD_CONCURRENCY } from "@/lib/write/constants";
 import { uploadErrors } from "@/lib/mock";
+import { createPreviewUrl } from "@/lib/write/heic-preview";
 import { uploadWithProgress } from "@/lib/write/upload-client";
-import {
-  getMediaKind,
-  validateFileSize,
-} from "@/lib/write/validation";
+import { resolveFileMedia } from "@/lib/write/validation";
 
 export type UploadItem = {
   localId: string;
   file?: File;
+  fileName?: string;
+  mimeType?: string;
   kind: "image" | "video";
   status: "queued" | "uploading" | "ready" | "failed";
   progress: number;
   previewUrl?: string;
+  heicPreviewFailed?: boolean;
   remoteUrl?: string;
   mediaId?: string;
   error?: string;
@@ -42,18 +43,6 @@ function summaryToItem(row: MediaSummary): UploadItem {
     progress: row.uploadStatus === "ready" ? 100 : 0,
     remoteUrl: row.mediaUrl ?? undefined,
   };
-}
-
-function validateFileClient(file: File): string | null {
-  const kind = getMediaKind(file.type);
-  if (!kind) return uploadErrors.invalidType;
-  const sizeError = validateFileSize(kind, file.size);
-  if (sizeError) {
-    return kind === "video"
-      ? uploadErrors.videoTooLarge
-      : uploadErrors.imageTooLarge;
-  }
-  return null;
 }
 
 export function useMediaUpload(
@@ -106,16 +95,25 @@ export function useMediaUpload(
       let mediaId: string | undefined;
 
       try {
-        const kind = getMediaKind(file.type);
-        if (!kind) throw new Error(uploadErrors.invalidType);
+        const resolved =
+          job.mimeType && job.kind
+            ? { kind: job.kind, mimeType: job.mimeType }
+            : resolveFileMedia({ fileName: file.name, mimeType: file.type });
 
-        patchItem(localId, { status: "uploading", progress: 0, kind });
+        if (!resolved) throw new Error(uploadErrors.invalidType);
+
+        patchItem(localId, {
+          status: "uploading",
+          progress: 0,
+          kind: resolved.kind,
+          mimeType: resolved.mimeType,
+        });
 
         const prepared = await prepareMediaUpload({
           memoryId,
           clientDraftKey,
           fileName: file.name,
-          mimeType: file.type,
+          mimeType: resolved.mimeType,
           fileSize: file.size,
           imageCount: countByKind("image"),
           videoCount: countByKind("video"),
@@ -131,7 +129,7 @@ export function useMediaUpload(
 
         await uploadWithProgress(signedUrl, file, (percent) => {
           patchItem(localId, { progress: percent });
-        });
+        }, resolved.mimeType);
 
         const completed = await completeMediaUpload({
           memoryId,
@@ -151,7 +149,8 @@ export function useMediaUpload(
           remoteUrl: completed.data.publicUrl,
         });
       } catch (e) {
-        const message = e instanceof Error ? e.message : "Gửi ảnh thất bại. Thử lại nhé.";
+        const message =
+          e instanceof Error ? e.message : "Gửi ảnh thất bại. Thử lại nhé.";
         if (mediaId) {
           void failMediaUpload({ memoryId, clientDraftKey, mediaId });
         }
@@ -171,7 +170,7 @@ export function useMediaUpload(
   }, [processQueue]);
 
   const enqueueFiles = useCallback(
-    (files: FileList | File[]) => {
+    async (files: FileList | File[]) => {
       if (!memoryId) return;
 
       setIsSelecting(true);
@@ -182,19 +181,30 @@ export function useMediaUpload(
       const errors: string[] = [];
 
       for (const file of list) {
-        const validationError = validateFileClient(file);
-        if (validationError) {
-          errors.push(validationError);
+        const resolved = resolveFileMedia({
+          fileName: file.name,
+          mimeType: file.type,
+        });
+        if (!resolved) {
+          errors.push(uploadErrors.invalidType);
           continue;
         }
-        const kind = getMediaKind(file.type)!;
+
+        const { previewUrl, heicPreviewFailed } = await createPreviewUrl(
+          file,
+          resolved.mimeType,
+        );
+
         newItems.push({
           localId: crypto.randomUUID(),
           file,
-          kind,
+          fileName: file.name,
+          mimeType: resolved.mimeType,
+          kind: resolved.kind,
           status: "queued",
           progress: 0,
-          previewUrl: URL.createObjectURL(file),
+          previewUrl,
+          heicPreviewFailed,
         });
       }
 

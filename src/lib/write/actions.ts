@@ -9,12 +9,11 @@ import { verifyDraftMemory, type ActionResult } from "@/lib/write/draft";
 import {
   buildStoragePath,
   getBucketForKind,
-  getMediaKind,
   getPublicUrl,
   isValidUuid,
   parseTags,
+  resolveFileMedia,
   validateCounts,
-  validateFileSize,
 } from "@/lib/write/validation";
 import { createServiceClient } from "@/lib/supabase/server";
 import type { MediaRow, MemoryRow } from "@/types/database";
@@ -212,13 +211,15 @@ export async function prepareMediaUpload(input: {
   const verified = await verifyDraftMemory(input.memoryId, input.clientDraftKey);
   if (!verified.ok) return verified;
 
-  const kind = getMediaKind(input.mimeType);
-  if (!kind) {
+  const resolved = resolveFileMedia({
+    fileName: input.fileName,
+    mimeType: input.mimeType,
+  });
+  if (!resolved) {
     return { ok: false, error: "Định dạng file không được hỗ trợ." };
   }
 
-  const sizeError = validateFileSize(kind, input.fileSize);
-  if (sizeError) return { ok: false, error: sizeError };
+  const { kind, mimeType } = resolved;
 
   const countError = validateCounts(
     input.imageCount,
@@ -240,7 +241,7 @@ export async function prepareMediaUpload(input: {
     media_type: kind,
     storage_path: storagePath,
     upload_status: "uploading",
-    mime_type: input.mimeType,
+    mime_type: mimeType,
     file_size_bytes: input.fileSize,
   });
 

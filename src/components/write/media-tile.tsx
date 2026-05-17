@@ -5,6 +5,7 @@ import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import type { UploadItem } from "@/hooks/use-media-upload";
+import { getFileExtension } from "@/lib/write/validation";
 import { cn, normalizeMediaSrc } from "@/lib/utils";
 
 type MediaTileProps = {
@@ -19,6 +20,11 @@ export function MediaTile({ item, onRemove, onRetry, rotate = 0 }: MediaTileProp
   const isUploading =
     item.status === "uploading" || item.status === "queued";
   const showProgress = item.kind === "video" && isUploading;
+  const heicExt = item.fileName ? getFileExtension(item.fileName) : "";
+  const showHeicPlaceholder =
+    item.kind === "image" &&
+    !src &&
+    (item.heicPreviewFailed || heicExt === ".heic" || heicExt === ".heif");
 
   return (
     <div className="group relative" style={{ rotate: `${rotate}deg` }}>
@@ -56,7 +62,16 @@ export function MediaTile({ item, onRemove, onRetry, rotate = 0 }: MediaTileProp
             </>
           ) : null}
 
-          {!src ? (
+          {showHeicPlaceholder ? (
+            <div className="flex h-full min-h-[100px] flex-col items-center justify-center gap-1 bg-[#ebe6dc] px-2 text-center text-xs font-medium text-fc-black/55">
+              <span>HEIC</span>
+              <span className="text-[0.6rem] font-normal text-fc-black/45">
+                Sẽ gửi bình thường
+              </span>
+            </div>
+          ) : null}
+
+          {!src && !showHeicPlaceholder ? (
             <div className="flex h-full min-h-[100px] items-center justify-center text-xs text-fc-black/40">
               …
             </div>

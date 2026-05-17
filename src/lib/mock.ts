@@ -65,11 +65,7 @@ export const writeCopy = {
 
 export const uploadErrors = {
   invalidType:
-    "Định dạng này chưa hỗ trợ. Chọn ảnh JPG, PNG, WebP, HEIC hoặc video MP4, MOV.",
-  videoTooLarge:
-    "Video hơi nặng. Chọn file nhỏ hơn 100MB hoặc nén lại rồi thử.",
-  imageTooLarge:
-    "Ảnh hơi nặng. Chọn file nhỏ hơn 10MB hoặc ảnh nhỏ hơn rồi thử.",
+    "Định dạng này chưa hỗ trợ. Chọn ảnh JPG, PNG, WebP, HEIC (iPhone) hoặc video MP4, MOV, M4V.",
 };
 
 export const uploadCopy = {

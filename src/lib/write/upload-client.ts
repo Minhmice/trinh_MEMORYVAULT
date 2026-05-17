@@ -2,11 +2,15 @@ export function uploadWithProgress(
   signedUrl: string,
   file: File,
   onProgress: (percent: number) => void,
+  contentType?: string,
 ): Promise<void> {
   return new Promise((resolve, reject) => {
     const xhr = new XMLHttpRequest();
     xhr.open("PUT", signedUrl);
-    xhr.setRequestHeader("Content-Type", file.type || "application/octet-stream");
+    xhr.setRequestHeader(
+      "Content-Type",
+      contentType || file.type || "application/octet-stream",
+    );
 
     xhr.upload.onprogress = (event) => {
       if (!event.lengthComputable) return;

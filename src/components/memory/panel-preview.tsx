@@ -141,10 +141,10 @@ export function PanelPreview() {
           />
 
           <div className="relative border-b border-black/10 px-6 py-5">
-              <p className="font-mono text-[0.65rem] tracking-[0.28em] text-black/45 uppercase">
+            <p className="text-lg font-bold tracking-tight text-[var(--memory-ink)] sm:text-xl">
               {previewCopy.sealedLabel}
             </p>
-            <p className="mt-2 text-sm font-medium text-black/75">
+            <p className="mt-1.5 text-sm font-medium text-black/70">
               {previewCopy.fromLabel}
             </p>
             {nickname ? (

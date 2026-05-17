@@ -6,8 +6,12 @@ const MIME_EXT: Record<string, string> = {
   "image/webp": ".webp",
   "image/heic": ".heic",
   "image/heif": ".heif",
+  "image/heic-sequence": ".heic",
+  "image/heif-sequence": ".heif",
   "video/mp4": ".mp4",
   "video/quicktime": ".mov",
+  "video/x-m4v": ".m4v",
+  "video/3gpp": ".3gp",
   "video/webm": ".webm",
 };
 
