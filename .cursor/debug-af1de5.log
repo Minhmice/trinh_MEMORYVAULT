@@ -1,0 +1,13 @@
+{"sessionId":"af1de5","hypothesisId":"H6","location":"funnel-provider.tsx:sealEffect","message":"seal submit effect evaluated","data":{"isSealing":false,"canSubmit":false,"willScheduleSubmit":false},"timestamp":1779026092245}
+{"sessionId":"af1de5","hypothesisId":"H6","location":"funnel-provider.tsx:sealEffect","message":"seal submit effect evaluated","data":{"isSealing":false,"canSubmit":true,"willScheduleSubmit":false},"timestamp":1779026092781}
+{"sessionId":"af1de5","hypothesisId":"H6","location":"funnel-provider.tsx:sealEffect","message":"seal submit effect evaluated","data":{"isSealing":false,"canSubmit":false,"willScheduleSubmit":false},"timestamp":1779026099495}
+{"sessionId":"af1de5","hypothesisId":"H6","location":"funnel-provider.tsx:sealEffect","message":"seal submit effect evaluated","data":{"isSealing":false,"canSubmit":true,"willScheduleSubmit":false},"timestamp":1779026106304}
+{"sessionId":"af1de5","hypothesisId":"H6","location":"funnel-provider.tsx:attemptSubmit","message":"attemptSubmit called","data":{"canAttemptSubmit":true,"hasMemoryId":true,"messageLen":134},"timestamp":1779026114662}
+{"sessionId":"af1de5","hypothesisId":"H6","location":"funnel-provider.tsx:sealEffect","message":"seal submit effect evaluated","data":{"isSealing":true,"canSubmit":false,"willScheduleSubmit":true},"timestamp":1779026114679}
+{"sessionId":"af1de5","hypothesisId":"H1","location":"funnel-provider.tsx:submit","message":"submitMemory result","data":{"ok":true,"error":null},"timestamp":1779026116929}
+{"sessionId":"af1de5","hypothesisId":"H6","location":"funnel-provider.tsx:sealEffect","message":"seal submit effect evaluated","data":{"isSealing":false,"canSubmit":false,"willScheduleSubmit":false},"timestamp":1779026128384}
+{"sessionId":"af1de5","hypothesisId":"H6","location":"funnel-provider.tsx:sealEffect","message":"seal submit effect evaluated","data":{"isSealing":false,"canSubmit":false,"willScheduleSubmit":false},"timestamp":1779026128392}
+{"sessionId":"af1de5","hypothesisId":"H6","location":"funnel-provider.tsx:sealEffect","message":"seal submit effect evaluated","data":{"isSealing":false,"canSubmit":false,"willScheduleSubmit":false},"timestamp":1779026129152}
+{"sessionId":"af1de5","hypothesisId":"H1","location":"queries.ts:fetchSubmittedMemoriesWithMedia","message":"admin feed query counts","data":{"submittedCount":1,"draftCount":2},"timestamp":1779026134947}
+{"sessionId":"af1de5","hypothesisId":"H1","location":"queries.ts:fetchSubmittedMemoriesWithMedia","message":"admin feed query counts","data":{"submittedCount":1,"draftCount":2},"timestamp":1779026135868}
+{"sessionId":"af1de5","hypothesisId":"H2","location":"admin-memory-feed.tsx:load","message":"admin feed loaded","data":{"count":1},"timestamp":1779026136137}
