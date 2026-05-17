@@ -9,8 +9,12 @@ import {
   type MediaSummary,
 } from "@/lib/write/actions";
 import { UPLOAD_CONCURRENCY } from "@/lib/write/constants";
+import { uploadErrors } from "@/lib/mock";
 import { uploadWithProgress } from "@/lib/write/upload-client";
-import { getMediaKind } from "@/lib/write/validation";
+import {
+  getMediaKind,
+  validateFileSize,
+} from "@/lib/write/validation";
 
 export type UploadItem = {
   localId: string;
@@ -40,6 +44,18 @@ function summaryToItem(row: MediaSummary): UploadItem {
   };
 }
 
+function validateFileClient(file: File): string | null {
+  const kind = getMediaKind(file.type);
+  if (!kind) return uploadErrors.invalidType;
+  const sizeError = validateFileSize(kind, file.size);
+  if (sizeError) {
+    return kind === "video"
+      ? uploadErrors.videoTooLarge
+      : uploadErrors.imageTooLarge;
+  }
+  return null;
+}
+
 export function useMediaUpload(
   memoryId: string | null,
   clientDraftKey: string,
@@ -48,6 +64,8 @@ export function useMediaUpload(
   const [items, setItems] = useState<UploadItem[]>(() =>
     initialMedia.map(summaryToItem),
   );
+  const [inlineError, setInlineError] = useState<string | null>(null);
+  const [isSelecting, setIsSelecting] = useState(false);
   const itemsRef = useRef(items);
   const queueRef = useRef<UploadItem[]>([]);
   const activeRef = useRef(0);
@@ -89,7 +107,7 @@ export function useMediaUpload(
 
       try {
         const kind = getMediaKind(file.type);
-        if (!kind) throw new Error("Định dạng không hỗ trợ.");
+        if (!kind) throw new Error(uploadErrors.invalidType);
 
         patchItem(localId, { status: "uploading", progress: 0, kind });
 
@@ -133,7 +151,7 @@ export function useMediaUpload(
           remoteUrl: completed.data.publicUrl,
         });
       } catch (e) {
-        const message = e instanceof Error ? e.message : "Upload thất bại.";
+        const message = e instanceof Error ? e.message : "Gửi ảnh thất bại. Thử lại nhé.";
         if (mediaId) {
           void failMediaUpload({ memoryId, clientDraftKey, mediaId });
         }
@@ -156,12 +174,20 @@ export function useMediaUpload(
     (files: FileList | File[]) => {
       if (!memoryId) return;
 
+      setIsSelecting(true);
+      setInlineError(null);
+
       const list = Array.from(files);
       const newItems: UploadItem[] = [];
+      const errors: string[] = [];
 
       for (const file of list) {
-        const kind = getMediaKind(file.type);
-        if (!kind) continue;
+        const validationError = validateFileClient(file);
+        if (validationError) {
+          errors.push(validationError);
+          continue;
+        }
+        const kind = getMediaKind(file.type)!;
         newItems.push({
           localId: crypto.randomUUID(),
           file,
@@ -172,7 +198,14 @@ export function useMediaUpload(
         });
       }
 
-      if (newItems.length === 0) return;
+      if (errors.length > 0) {
+        setInlineError(errors[0] ?? uploadErrors.invalidType);
+      }
+
+      if (newItems.length === 0) {
+        setIsSelecting(false);
+        return;
+      }
 
       setItems((prev) => {
         const next = [...prev, ...newItems];
@@ -180,6 +213,7 @@ export function useMediaUpload(
         return next;
       });
       queueRef.current.push(...newItems);
+      setIsSelecting(false);
       void processQueueRef.current?.();
     },
     [memoryId],
@@ -215,6 +249,7 @@ export function useMediaUpload(
     (localId: string) => {
       const item = itemsRef.current.find((i) => i.localId === localId);
       if (!item?.file) return;
+      setInlineError(null);
       patchItem(localId, { status: "queued", error: undefined, progress: 0 });
       queueRef.current.push({ ...item, status: "queued" });
       void processQueueRef.current?.();
@@ -232,5 +267,8 @@ export function useMediaUpload(
     removeItem,
     retryItem,
     hasUploading,
+    inlineError,
+    isSelecting,
+    clearInlineError: () => setInlineError(null),
   };
 }

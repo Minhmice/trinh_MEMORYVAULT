@@ -62,7 +62,7 @@
   --fc-lime-glow: #5aff9a;
   --fc-green-deep: #004d26;
   --fc-white: #ffffff;
-  --fc-muted: #a3a3a3;
+  --fc-muted: #b3b3b3;
 
   --background: var(--fc-black);
   --foreground: var(--fc-white);
@@ -80,7 +80,7 @@
   --accent-foreground: var(--fc-black);
   --memory-highlight: var(--fc-lime-glow);
   --destructive: #ff4444;
-  --border: rgb(255 255 255 / 12%);
+  --border: rgb(255 255 255 / 18%);
   --input: rgb(0 255 102 / 12%);
   --ring: var(--fc-lime);
   --chart-1: var(--fc-lime);
@@ -97,9 +97,12 @@
   --sidebar-accent-foreground: var(--fc-white);
   --sidebar-border: rgb(255 255 255 / 12%);
   --sidebar-ring: var(--fc-lime);
+  --memory-paper: #f5f0e6;
+  --memory-ink: #1a1a1a;
 }
 
-.dark {
+.dark,
+.theme-night-vault {
   --background: var(--fc-black);
   --foreground: var(--fc-white);
   --card: var(--fc-black-elevated);
@@ -116,7 +119,7 @@
   --accent-foreground: var(--fc-black);
   --memory-highlight: var(--fc-lime-glow);
   --destructive: #ff4444;
-  --border: rgb(255 255 255 / 12%);
+  --border: rgb(255 255 255 / 18%);
   --input: rgb(0 255 102 / 12%);
   --ring: var(--fc-lime);
   --chart-1: var(--fc-lime);
@@ -132,6 +135,71 @@
   --sidebar-accent-foreground: var(--fc-white);
   --sidebar-border: rgb(255 255 255 / 12%);
   --sidebar-ring: var(--fc-lime);
+  --memory-paper: #f5f0e6;
+  --memory-ink: #1a1a1a;
+}
+
+/* Daybook — Cuốn lưu bút giấy cũ (warm paper, brown ink — no green) */
+.theme-daybook {
+  --daybook-bg: #f6ebdd;
+  --daybook-paper: #fff8ec;
+  --daybook-warm: #f1dfc8;
+  --daybook-ink: #2b2118;
+  --daybook-ink-muted: #6e5a46;
+  --daybook-border: #d5bfa4;
+  --daybook-accent: #8a5a32;
+  --daybook-accent-dark: #5c3a21;
+  --daybook-button: #7b4e2b;
+  --daybook-button-hover: #633d22;
+  --daybook-button-text: #fff8ec;
+  --daybook-focus: #b98555;
+  --daybook-shadow: rgb(64 42 24 / 18%);
+
+  /* fc-* aliases → brown (fc-lime classes stay green only in night-vault) */
+  --fc-black: var(--daybook-ink);
+  --fc-black-elevated: var(--daybook-warm);
+  --fc-black-surface: var(--daybook-warm);
+  --fc-lime: var(--daybook-accent);
+  --fc-lime-dim: var(--daybook-accent-dark);
+  --fc-lime-glow: var(--daybook-accent);
+  --fc-green-deep: #a88458;
+  --fc-white: var(--daybook-ink);
+  --fc-muted: var(--daybook-ink-muted);
+
+  --background: var(--daybook-bg);
+  --foreground: var(--daybook-ink);
+  --card: var(--daybook-paper);
+  --card-foreground: var(--daybook-ink);
+  --popover: var(--daybook-paper);
+  --popover-foreground: var(--daybook-ink);
+  --primary: var(--daybook-button);
+  --primary-foreground: var(--daybook-button-text);
+  --secondary: var(--daybook-warm);
+  --secondary-foreground: var(--daybook-ink);
+  --muted: var(--daybook-warm);
+  --muted-foreground: var(--daybook-ink-muted);
+  --accent: var(--daybook-accent);
+  --accent-foreground: var(--daybook-button-text);
+  --memory-highlight: var(--daybook-accent);
+  --destructive: #b33a3a;
+  --border: var(--daybook-border);
+  --input: rgb(138 90 50 / 12%);
+  --ring: var(--daybook-focus);
+  --chart-1: var(--daybook-accent);
+  --chart-2: var(--daybook-accent-dark);
+  --chart-3: var(--daybook-ink-muted);
+  --chart-4: var(--daybook-border);
+  --chart-5: var(--daybook-warm);
+  --sidebar: var(--daybook-paper);
+  --sidebar-foreground: var(--daybook-ink);
+  --sidebar-primary: var(--daybook-accent);
+  --sidebar-primary-foreground: var(--daybook-button-text);
+  --sidebar-accent: var(--daybook-warm);
+  --sidebar-accent-foreground: var(--daybook-ink);
+  --sidebar-border: var(--daybook-border);
+  --sidebar-ring: var(--daybook-focus);
+  --memory-paper: var(--daybook-paper);
+  --memory-ink: var(--daybook-ink);
 }
 
 @layer base {
@@ -153,7 +221,273 @@
       );
     background-size: 24px 24px, 100% 100%;
   }
+  .theme-daybook body {
+    background-image:
+      radial-gradient(
+        circle at 1px 1px,
+        rgb(43 33 24 / 5%) 1px,
+        transparent 0
+      ),
+      linear-gradient(
+        165deg,
+        var(--daybook-bg) 0%,
+        color-mix(in srgb, var(--daybook-warm) 55%, var(--daybook-bg)) 100%
+      );
+  }
   html {
     @apply font-sans;
+  }
+}
+
+@layer utilities {
+  .memory-scrollbar-hide {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  .memory-scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Tunnel panels — theme-specific bases (no brown wash on night vault) */
+  .memory-panel-letter {
+    background-color: var(--fc-black);
+    background-image: radial-gradient(
+      ellipse 120% 100% at 0% 45%,
+      color-mix(in srgb, var(--fc-green-deep) 52%, transparent),
+      transparent 68%
+    );
+  }
+
+  .theme-daybook .memory-panel-letter {
+    background-color: var(--daybook-bg);
+    background-image:
+      radial-gradient(
+        ellipse 90% 80% at 18% 28%,
+        color-mix(in srgb, var(--daybook-paper) 90%, transparent),
+        transparent 72%
+      ),
+      linear-gradient(
+        165deg,
+        var(--daybook-bg) 0%,
+        color-mix(in srgb, var(--daybook-warm) 42%, var(--daybook-bg)) 100%
+      );
+  }
+
+  .memory-panel-write {
+    background-color: var(--fc-black);
+    background-image: radial-gradient(
+      ellipse 100% 90% at 50% 38%,
+      color-mix(in srgb, var(--fc-green-deep) 48%, transparent),
+      transparent 68%
+    );
+  }
+
+  .theme-daybook .memory-panel-write {
+    background-color: var(--daybook-bg);
+    background-image:
+      radial-gradient(
+        ellipse 85% 75% at 50% 35%,
+        color-mix(in srgb, var(--daybook-paper) 85%, transparent),
+        transparent 70%
+      ),
+      linear-gradient(
+        165deg,
+        var(--daybook-bg) 0%,
+        color-mix(in srgb, var(--daybook-warm) 38%, var(--daybook-bg)) 100%
+      );
+  }
+
+  .memory-panel-write h2 {
+    color: var(--foreground);
+  }
+
+  .memory-panel-upload {
+    background-color: var(--background);
+    background-image: none;
+  }
+
+  .theme-daybook .memory-panel-upload {
+    background-color: var(--daybook-bg);
+  }
+
+  .theme-night-vault .memory-panel-upload,
+  .dark .memory-panel-upload {
+    background-image: radial-gradient(
+      ellipse 70% 60% at 50% 40%,
+      color-mix(in srgb, var(--card) 35%, transparent),
+      transparent 55%
+    );
+  }
+
+  .memory-panel-preview {
+    background-color: var(--background);
+    background-image: radial-gradient(
+      ellipse 75% 65% at 50% 45%,
+      color-mix(in srgb, var(--primary) 10%, transparent),
+      transparent 55%
+    );
+  }
+
+  .theme-daybook .memory-panel-preview {
+    background-image: radial-gradient(
+      ellipse 75% 65% at 50% 45%,
+      color-mix(in srgb, var(--daybook-paper) 80%, transparent),
+      transparent 55%
+    );
+  }
+
+  .memory-letter-copy .memory-letter-lead {
+    color: color-mix(in srgb, var(--foreground) 90%, transparent);
+  }
+
+  .memory-letter-copy .memory-letter-body {
+    color: var(--muted-foreground);
+  }
+
+  .theme-night-vault .memory-letter-copy .memory-letter-body,
+  .dark .memory-letter-copy .memory-letter-body {
+    color: color-mix(in srgb, var(--foreground) 74%, transparent);
+  }
+
+  .theme-daybook .memory-letter-copy .memory-letter-body {
+    color: var(--daybook-ink-muted);
+  }
+
+  .memory-polaroid {
+    background: var(--memory-paper);
+    box-shadow: 0 4px 16px rgb(0 0 0 / 12%);
+  }
+
+  .theme-night-vault .memory-polaroid,
+  .dark .memory-polaroid {
+    background: color-mix(in srgb, var(--card) 72%, var(--fc-black));
+    box-shadow:
+      0 4px 20px rgb(0 0 0 / 35%),
+      inset 0 1px 0 rgb(255 255 255 / 6%),
+      0 0 0 1px rgb(255 255 255 / 8%);
+  }
+
+  .memory-progress-pill {
+    border-color: color-mix(in srgb, var(--border) 40%, transparent);
+    background: color-mix(in srgb, var(--card) 78%, transparent);
+    box-shadow: 0 8px 40px -12px rgb(0 0 0 / 65%);
+  }
+
+  .theme-daybook .memory-progress-pill {
+    border-color: var(--daybook-border);
+    background: color-mix(in srgb, var(--daybook-paper) 94%, transparent);
+    box-shadow: 0 8px 32px -10px var(--daybook-shadow);
+  }
+
+  .memory-write-cta {
+    color: var(--fc-lime);
+    text-decoration-color: color-mix(in srgb, var(--fc-lime) 50%, transparent);
+  }
+
+  .memory-write-cta:hover {
+    text-decoration-color: var(--fc-lime);
+  }
+
+  .theme-daybook .memory-write-cta {
+    color: var(--daybook-accent);
+    text-decoration-color: color-mix(in srgb, var(--daybook-accent) 55%, transparent);
+  }
+
+  .theme-daybook .memory-write-cta:hover {
+    text-decoration-color: var(--daybook-accent);
+  }
+
+  .memory-letter-surface {
+    background: var(--memory-paper);
+    color: var(--memory-ink);
+    border-color: color-mix(in srgb, var(--memory-ink) 10%, transparent);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 35%),
+      0 1px 2px rgb(0 0 0 / 8%);
+  }
+
+  .memory-write-placeholder {
+    color: color-mix(in srgb, var(--memory-ink) 42%, transparent);
+  }
+
+  .theme-night-vault .memory-letter-surface,
+  .dark .memory-letter-surface {
+    background: var(--memory-paper);
+    color: var(--memory-ink);
+    border-color: color-mix(in srgb, var(--memory-ink) 12%, transparent);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 40%),
+      0 4px 28px rgb(0 0 0 / 32%);
+  }
+
+  .theme-daybook .memory-letter-surface {
+    background: var(--daybook-paper);
+    color: var(--daybook-ink);
+    border-color: var(--daybook-border);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 40%),
+      0 2px 12px var(--daybook-shadow);
+  }
+
+  [data-slot="memory-field"]:focus,
+  [data-slot="memory-field"]:focus-visible {
+    outline: none;
+    box-shadow: none;
+  }
+
+  .memory-letter-surface:focus-within {
+    border-color: color-mix(in srgb, var(--memory-ink) 16%, transparent);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 40%),
+      0 1px 2px rgb(0 0 0 / 8%),
+      0 0 0 1px color-mix(in srgb, var(--memory-ink) 6%, transparent);
+  }
+
+  .theme-daybook .memory-letter-surface:focus-within {
+    border-color: var(--daybook-focus);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 40%),
+      0 2px 12px var(--daybook-shadow),
+      0 0 0 1px color-mix(in srgb, var(--daybook-focus) 35%, transparent);
+  }
+
+  .theme-night-vault .memory-letter-surface:focus-within,
+  .dark .memory-letter-surface:focus-within {
+    border-color: color-mix(in srgb, var(--memory-ink) 18%, transparent);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 40%),
+      0 4px 28px rgb(0 0 0 / 32%),
+      0 0 0 1px color-mix(in srgb, var(--memory-ink) 8%, transparent);
+  }
+
+  .memory-letter-surface [data-slot="memory-field"] {
+    color: var(--memory-ink);
+  }
+
+  .memory-letter-surface [data-slot="memory-field"]::placeholder {
+    color: color-mix(in srgb, var(--memory-ink) 38%, transparent);
+  }
+}
+
+@layer components {
+  .theme-daybook [data-slot="button"].bg-primary:hover,
+  .theme-daybook [data-slot="button"].bg-primary:active {
+    background-color: var(--daybook-button-hover);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  body::after {
+    content: "";
+    pointer-events: none;
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    opacity: 0.04;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  .theme-daybook body::after {
+    opacity: 0.03;
   }
 }

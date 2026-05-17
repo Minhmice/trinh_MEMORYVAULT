@@ -6,7 +6,7 @@ export default function AdminPage() {
       aria-label="Lưu bút đã gửi"
       className="flex min-h-0 flex-1 flex-col"
     >
-      <h1 className="sr-only">Memory Vault — Lưu bút</h1>
+      <h1 className="sr-only">Lưu bút — quản trị</h1>
       <AdminMemoryFeed />
     </section>
   );

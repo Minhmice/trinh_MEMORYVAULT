@@ -80,12 +80,12 @@ export function AdminMemoryFeed() {
       ) : null}
 
       <div
-        className="min-h-0 flex-1 overflow-x-auto overflow-y-hidden overscroll-x-contain"
+        className="relative min-h-0 flex-1 overflow-x-auto overflow-y-hidden overscroll-x-contain scroll-px-4 [-webkit-overflow-scrolling:touch]"
         tabIndex={0}
         aria-label="Danh sách lưu bút — cuộn ngang"
       >
         <ol
-          className="flex h-[min(70vh,32rem)] list-none gap-5 px-1 pb-4 [scroll-snap-type:x_mandatory]"
+          className="flex h-[min(70vh,32rem)] list-none gap-5 px-4 pb-4 [scroll-snap-type:x_mandatory] sm:px-6"
           aria-busy={loading}
           aria-live="polite"
         >

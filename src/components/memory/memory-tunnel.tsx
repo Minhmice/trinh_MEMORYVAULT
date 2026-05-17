@@ -3,50 +3,45 @@
 import { PANEL_IDS } from "@/lib/constants";
 import type { HorizontalScrollPanel } from "@/components/horizontal-scroll";
 import { MemoryFunnelProvider } from "./funnel-provider";
-import { MemoryHorizontalScroll } from "./horizontal-scroll";
-import { MemoryFooter } from "./memory-footer";
+import { MemoryHorizontalScroll } from "./memory-horizontal-scroll";
+import { MemoryProgress } from "./memory-progress";
+import { VaultThemeToggle } from "./vault-theme-toggle";
 import { PanelLetter } from "./panel-letter";
 import { PanelWrite } from "./panel-write";
 import { PanelUpload } from "./panel-upload";
 import { PanelPreview } from "./panel-preview";
-import { PanelSeal } from "./panel-seal";
 
 export const MEMORY_TUNNEL_PANELS: HorizontalScrollPanel[] = [
   {
     id: PANEL_IDS.LETTER,
-    className:
-      "bg-[radial-gradient(ellipse_at_left,color-mix(in_srgb,var(--fc-green-deep)_40%,transparent),transparent_65%)]",
+    className: "memory-panel-letter",
     content: <PanelLetter />,
   },
   {
     id: PANEL_IDS.WRITE,
-    className:
-      "bg-[radial-gradient(ellipse_at_center,color-mix(in_srgb,var(--primary)_8%,transparent),transparent_60%)]",
+    className: "memory-panel-write",
     content: <PanelWrite />,
   },
   {
     id: PANEL_IDS.UPLOAD,
-    className: "bg-card/20",
+    className: "memory-panel-upload",
     content: <PanelUpload />,
   },
   {
     id: PANEL_IDS.PREVIEW,
-    className:
-      "bg-[radial-gradient(ellipse_at_right,color-mix(in_srgb,var(--memory-highlight)_6%,transparent),transparent_55%)]",
+    className: "memory-panel-preview",
     content: <PanelPreview />,
-  },
-  {
-    id: PANEL_IDS.SEAL,
-    className: "bg-fc-black",
-    content: <PanelSeal />,
   },
 ];
 
 export function MemoryTunnelExperience() {
   return (
     <MemoryFunnelProvider>
+      <div className="pointer-events-none fixed top-0 right-0 z-40 p-3 pt-[max(0.75rem,env(safe-area-inset-top))] md:p-4">
+        <VaultThemeToggle className="pointer-events-auto" />
+      </div>
+      <MemoryProgress />
       <MemoryHorizontalScroll panels={MEMORY_TUNNEL_PANELS} />
-      <MemoryFooter />
     </MemoryFunnelProvider>
   );
 }

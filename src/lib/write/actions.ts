@@ -256,7 +256,7 @@ export async function prepareMediaUpload(input: {
     await supabase.from("media").delete().eq("id", mediaId);
     return {
       ok: false,
-      error: signError?.message ?? "Không tạo được URL upload.",
+      error: signError?.message ?? "Không tạo được đường dẫn gửi ảnh. Thử lại nhé.",
     };
   }
 
@@ -338,7 +338,7 @@ export async function deleteMedia(input: {
     .maybeSingle();
 
   if (fetchError || !media) {
-    return { ok: false, error: fetchError?.message ?? "Không tìm thấy media." };
+    return { ok: false, error: fetchError?.message ?? "Không tìm thấy ảnh này." };
   }
 
   const row = media as MediaRow;
@@ -385,7 +385,7 @@ export async function submitMemory(input: {
     .eq("upload_status", "uploading");
 
   if (uploadingCount && uploadingCount > 0) {
-    return { ok: false, error: "Vẫn còn file đang tải lên." };
+    return { ok: false, error: "Vẫn còn ảnh đang gửi. Đợi xong rồi gửi lưu bút nhé." };
   }
 
   const { error } = await supabase
@@ -405,5 +405,6 @@ export async function submitMemory(input: {
   }
 
   revalidatePath("/");
+  revalidatePath("/admin");
   return { ok: true, data: null };
 }

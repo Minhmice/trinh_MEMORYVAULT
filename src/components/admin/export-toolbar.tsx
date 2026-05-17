@@ -36,13 +36,13 @@ export function ExportToolbar() {
   }
 
   return (
-    <div className="flex flex-wrap items-center justify-end gap-2">
+    <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:flex-wrap sm:items-center sm:justify-end">
       <Button
         variant="ghost"
         size="sm"
         disabled={!token || loading !== null}
         onClick={() => handleExport("excel")}
-        className="gap-1.5 text-muted-foreground"
+        className="w-full gap-1.5 text-muted-foreground sm:w-auto"
       >
         <FileSpreadsheet className="size-3.5" />
         {loading === "excel" ? "…" : "Excel"}
@@ -52,7 +52,7 @@ export function ExportToolbar() {
         size="sm"
         disabled={!token || loading !== null}
         onClick={() => handleExport("zip")}
-        className="gap-1.5 text-muted-foreground"
+        className="w-full gap-1.5 text-muted-foreground sm:w-auto"
       >
         <FileArchive className="size-3.5" />
         {loading === "zip" ? "…" : "ZIP"}

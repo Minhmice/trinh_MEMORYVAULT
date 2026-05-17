@@ -39,10 +39,10 @@ export function getBucketForKind(kind: MediaType): string {
 
 export function validateFileSize(kind: MediaType, size: number): string | null {
   if (kind === "image" && size > MAX_IMAGE_BYTES) {
-    return "Ảnh tối đa 10MB.";
+    return "Ảnh quá nặng. Chọn file nhỏ hơn 10MB.";
   }
   if (kind === "video" && size > MAX_VIDEO_BYTES) {
-    return "Video tối đa 100MB.";
+    return "Video quá nặng. Chọn file nhỏ hơn 100MB.";
   }
   return null;
 }

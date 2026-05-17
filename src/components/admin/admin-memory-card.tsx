@@ -66,7 +66,7 @@ export function AdminMemoryCard({ memory }: AdminMemoryCardProps) {
                     controls
                     playsInline
                     preload="metadata"
-                    className="w-full rounded-lg border border-border/50 bg-black"
+                    className="max-h-48 w-full rounded-lg border border-border/50 bg-black object-contain"
                   />
                 </li>
               ))}

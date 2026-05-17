@@ -19,11 +19,11 @@ export function uploadWithProgress(
         onProgress(100);
         resolve();
       } else {
-        reject(new Error(`Upload failed (${xhr.status})`));
+        reject(new Error(`Gửi file thất bại (${xhr.status}). Thử lại nhé.`));
       }
     };
 
-    xhr.onerror = () => reject(new Error("Upload network error"));
+    xhr.onerror = () => reject(new Error("Mạng lỗi khi gửi file. Kiểm tra kết nối rồi thử lại."));
     xhr.send(file);
   });
 }

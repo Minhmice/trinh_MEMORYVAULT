@@ -3,7 +3,7 @@ import { AdminAuthProvider } from "@/components/providers/admin-auth-provider";
 import { AdminGate } from "@/components/admin/admin-gate";
 
 export const metadata: Metadata = {
-  title: "Admin — Memory Vault",
+  title: "Quản trị lưu bút",
   robots: { index: false, follow: false },
 };
 

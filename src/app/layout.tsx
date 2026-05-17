@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { Providers } from "@/components/providers";
 import "./globals.css";
@@ -14,10 +14,18 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Quang Trình Memory Vault",
+  title: "Lưu bút cho Quang Trình",
   description:
-    "Không gian lưu bút số cuối cấp — để lại lời nhắn, ảnh và video cho Quang Trình.",
+    "Cuốn lưu bút số cuối cấp — viết vài dòng, gửi kèm ảnh nếu muốn, trước ngày chia tay.",
 };
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+};
+
+const themeInitScript = `(function(){try{var k="memory-vault-theme";var t=localStorage.getItem(k);var d=document.documentElement;d.classList.remove("dark","theme-daybook","theme-night-vault");if(t==="daybook"){d.classList.add("theme-daybook");}else if(t==="night-vault"){d.classList.add("dark","theme-night-vault");}else{d.classList.add("theme-daybook");}}catch(e){document.documentElement.classList.add("theme-daybook");}})();`;
 
 export default function RootLayout({
   children,
@@ -27,8 +35,12 @@ export default function RootLayout({
   return (
     <html
       lang="vi"
-      className={`${geistSans.variable} ${geistMono.variable} dark h-full antialiased`}
+      suppressHydrationWarning
+      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+      </head>
       <body className="flex min-h-full flex-col overflow-x-hidden">
         <Providers>{children}</Providers>
       </body>

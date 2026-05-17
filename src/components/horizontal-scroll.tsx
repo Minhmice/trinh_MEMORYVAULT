@@ -7,8 +7,14 @@
  * pin and horizontal tween are not created.
  */
 
-import { type ReactNode, type RefObject, useRef } from "react";
+import {
+  type ReactNode,
+  type RefObject,
+  useEffect,
+  useRef,
+} from "react";
 import { gsap, useGSAP, ScrollTrigger } from "@/lib/gsap";
+import { VAULT_PROGRESS_HEIGHT } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 
 export type HorizontalScrollPanel = {
@@ -22,10 +28,11 @@ export type HorizontalScrollProps = {
   className?: string;
   pinClassName?: string;
   trackClassName?: string;
-  /** Snap progress to panel centers when scrubbing (desktop only) */
   snap?: boolean;
-  /** Accessible name for the scroll region */
   ariaLabel?: string;
+  onStepChange?: (index: number) => void;
+  onScrollTriggerReady?: (st: ScrollTrigger | null) => void;
+  panelPaddingTop?: number;
 };
 
 type PinnedHorizontalScrollConfig = {
@@ -34,6 +41,8 @@ type PinnedHorizontalScrollConfig = {
   trackRef: RefObject<HTMLDivElement | null>;
   panelCount: number;
   snap: boolean;
+  onStepChange?: (index: number) => void;
+  onScrollTriggerReady?: (st: ScrollTrigger | null) => void;
 };
 
 export function usePinnedHorizontalScroll({
@@ -42,7 +51,17 @@ export function usePinnedHorizontalScroll({
   trackRef,
   panelCount,
   snap,
+  onStepChange,
+  onScrollTriggerReady,
 }: PinnedHorizontalScrollConfig) {
+  const onStepChangeRef = useRef(onStepChange);
+  const onStReadyRef = useRef(onScrollTriggerReady);
+
+  useEffect(() => {
+    onStepChangeRef.current = onStepChange;
+    onStReadyRef.current = onScrollTriggerReady;
+  });
+
   useGSAP(
     () => {
       const section = sectionRef.current;
@@ -61,7 +80,7 @@ export function usePinnedHorizontalScroll({
           const getScrollDistance = () =>
             Math.max(0, track.scrollWidth - window.innerWidth);
 
-          gsap.to(track, {
+          const tween = gsap.to(track, {
             x: () => -getScrollDistance(),
             ease: "none",
             scrollTrigger: {
@@ -73,6 +92,10 @@ export function usePinnedHorizontalScroll({
               scrub: true,
               invalidateOnRefresh: true,
               anticipatePin: 1,
+              onUpdate(self) {
+                const idx = Math.round(self.progress * (panelCount - 1));
+                onStepChangeRef.current?.(idx);
+              },
               ...(snap && panelCount > 1
                 ? {
                     snap: {
@@ -86,12 +109,16 @@ export function usePinnedHorizontalScroll({
             },
           });
 
+          const st = tween.scrollTrigger ?? null;
+          onStReadyRef.current?.(st);
+
           const refresh = () => ScrollTrigger.refresh();
           const ro = new ResizeObserver(refresh);
           ro.observe(track);
           window.addEventListener("load", refresh);
 
           return () => {
+            onStReadyRef.current?.(null);
             ro.disconnect();
             window.removeEventListener("load", refresh);
           };
@@ -108,6 +135,51 @@ export function usePinnedHorizontalScroll({
   );
 }
 
+/** Mobile: track which panel is in view */
+export function useMobilePanelObserver(
+  panelIds: string[],
+  onStepChange?: (index: number) => void,
+) {
+  const onStepChangeRef = useRef(onStepChange);
+
+  useEffect(() => {
+    onStepChangeRef.current = onStepChange;
+  });
+
+  useEffect(() => {
+    const mq = window.matchMedia(
+      "(min-width: 768px) and (prefers-reduced-motion: no-preference)",
+    );
+    if (mq.matches) return;
+
+    const elements = panelIds
+      .map((id) => document.getElementById(`panel-${id}`))
+      .filter(Boolean) as HTMLElement[];
+
+    if (elements.length === 0) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((e) => e.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+        if (visible[0]?.target.id) {
+          const panelId = visible[0].target.id.replace("panel-", "");
+          const idx = panelIds.indexOf(panelId);
+          if (idx >= 0) onStepChangeRef.current?.(idx);
+        }
+      },
+      {
+        threshold: [0.35, 0.55, 0.75],
+        rootMargin: `-${VAULT_PROGRESS_HEIGHT}px 0px -40% 0px`,
+      },
+    );
+
+    for (const el of elements) observer.observe(el);
+    return () => observer.disconnect();
+  }, [panelIds]);
+}
+
 export function HorizontalScroll({
   panels,
   className,
@@ -115,6 +187,9 @@ export function HorizontalScroll({
   trackClassName,
   snap = false,
   ariaLabel = "Story scroll",
+  onStepChange,
+  onScrollTriggerReady,
+  panelPaddingTop = VAULT_PROGRESS_HEIGHT,
 }: HorizontalScrollProps) {
   const sectionRef = useRef<HTMLElement>(null);
   const pinRef = useRef<HTMLDivElement>(null);
@@ -126,7 +201,14 @@ export function HorizontalScroll({
     trackRef,
     panelCount: panels.length,
     snap,
+    onStepChange,
+    onScrollTriggerReady,
   });
+
+  useMobilePanelObserver(
+    panels.map((p) => p.id),
+    onStepChange,
+  );
 
   return (
     <HorizontalScrollMarkup
@@ -138,6 +220,7 @@ export function HorizontalScroll({
       pinClassName={pinClassName}
       trackClassName={trackClassName}
       ariaLabel={ariaLabel}
+      panelPaddingTop={panelPaddingTop}
     />
   );
 }
@@ -151,6 +234,7 @@ type HorizontalScrollMarkupProps = {
   pinClassName?: string;
   trackClassName?: string;
   ariaLabel: string;
+  panelPaddingTop: number;
 };
 
 export function HorizontalScrollMarkup({
@@ -162,24 +246,31 @@ export function HorizontalScrollMarkup({
   pinClassName,
   trackClassName,
   ariaLabel,
+  panelPaddingTop,
 }: HorizontalScrollMarkupProps) {
+  const padStyle = { paddingTop: panelPaddingTop };
+
   return (
     <section
       ref={sectionRef}
+      data-memory-tunnel-section
       className={cn("relative w-full", className)}
       aria-label={ariaLabel}
     >
       <div
         className={cn(
-          "flex flex-col snap-y snap-mandatory md:hidden",
+          "flex flex-col snap-y snap-mandatory md:hidden motion-reduce:flex",
           panels.length > 0 && "divide-y divide-border/40",
         )}
       >
         {panels.map((panel) => (
           <article
             key={panel.id}
+            id={`panel-${panel.id}`}
+            data-panel-id={panel.id}
+            style={padStyle}
             className={cn(
-              "flex min-h-[100svh] w-full snap-start flex-col justify-center px-6 py-20 sm:px-10",
+              "flex min-h-[100dvh] w-full snap-start flex-col justify-center px-6 pb-12 sm:px-10 sm:pb-16",
               panel.className,
             )}
           >
@@ -191,9 +282,10 @@ export function HorizontalScrollMarkup({
       <div
         ref={pinRef}
         className={cn(
-          "hidden h-[100svh] w-full overflow-hidden md:block",
+          "hidden h-[100dvh] w-full overflow-hidden md:block motion-reduce:hidden",
           pinClassName,
         )}
+        style={padStyle}
       >
         <div
           ref={trackRef}
@@ -205,8 +297,10 @@ export function HorizontalScrollMarkup({
           {panels.map((panel) => (
             <article
               key={panel.id}
+              id={`panel-${panel.id}`}
+              data-panel-id={panel.id}
               className={cn(
-                "flex h-[100svh] w-screen shrink-0 flex-col justify-center px-6 py-20 sm:px-16 lg:px-24",
+                "flex h-[100dvh] w-screen shrink-0 flex-col justify-center px-6 pb-12 sm:px-16 sm:pb-16 lg:px-24",
                 panel.className,
               )}
             >
