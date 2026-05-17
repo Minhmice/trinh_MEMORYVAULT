@@ -28,9 +28,23 @@ npm run dev
 
 Mở [http://localhost:3000](http://localhost:3000).
 
+Copy `.env.example` → `.env.local` và điền Supabase + admin (xem bên dưới).
+
 ```bash
 npm run build   # production build
 npm run lint    # ESLint
+```
+
+### Admin (`/admin`)
+
+- Mật khẩu: `ADMIN_PASSWORD` (dev) hoặc `ADMIN_PASSWORD_HASH` (bcrypt, production) — JWT ký tự động từ credential này
+- Phiên **không lưu cookie** — token chỉ trong memory tab; refresh `/admin` → đăng nhập lại
+- Export: từng file `.md`, bulk Excel (metadata + links), bulk ZIP (`.md` + media gốc)
+
+Tạo bcrypt hash (tuỳ chọn):
+
+```bash
+node -e "console.log(require('bcryptjs').hashSync('your-password', 10))"
 ```
 
 ### Thêm shadcn component
@@ -142,9 +156,9 @@ Full-viewport hero, intro copy, CTA **“Để lại lưu bút”**. GSAP fade-i
 
 Types: Standard · Photo · Video · Legendary. Visual: FIFA card + cinematic archive + scrapbook.
 
-### Admin (`/admin`, `/admin/memory/[id]`) — planned
+### Admin (`/admin`, `/admin/memory/[id]`)
 
-Overview stats, search (name/keyword/tag), filters (image/video/anonymous), full-screen viewer, optional download.
+Overview stats, search (name/keyword/tag), filters (image/video/anonymous), memory detail, export `.md` / Excel / ZIP.
 
 ### Video experience
 
@@ -197,7 +211,7 @@ Hover preview (desktop), tap expand (mobile), cinematic modal.
 - [x] Project scaffold (Next.js, TS, Tailwind, shadcn, GSAP)
 - [ ] Landing page (cinematic)
 - [ ] Submission form + image/video upload
-- [ ] Admin dashboard
+- [x] Admin dashboard
 - [ ] Mobile responsive + dark theme
 
 ### Phase 2

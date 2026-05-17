@@ -1,0 +1,236 @@
+"use client";
+
+import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  completeMediaUpload,
+  deleteMedia,
+  failMediaUpload,
+  prepareMediaUpload,
+  type MediaSummary,
+} from "@/lib/write/actions";
+import { UPLOAD_CONCURRENCY } from "@/lib/write/constants";
+import { uploadWithProgress } from "@/lib/write/upload-client";
+import { getMediaKind } from "@/lib/write/validation";
+
+export type UploadItem = {
+  localId: string;
+  file?: File;
+  kind: "image" | "video";
+  status: "queued" | "uploading" | "ready" | "failed";
+  progress: number;
+  previewUrl?: string;
+  remoteUrl?: string;
+  mediaId?: string;
+  error?: string;
+};
+
+function summaryToItem(row: MediaSummary): UploadItem {
+  return {
+    localId: row.id,
+    mediaId: row.id,
+    kind: row.mediaType,
+    status:
+      row.uploadStatus === "ready"
+        ? "ready"
+        : row.uploadStatus === "failed"
+          ? "failed"
+          : "uploading",
+    progress: row.uploadStatus === "ready" ? 100 : 0,
+    remoteUrl: row.mediaUrl ?? undefined,
+  };
+}
+
+export function useMediaUpload(
+  memoryId: string | null,
+  clientDraftKey: string,
+  initialMedia: MediaSummary[] = [],
+) {
+  const [items, setItems] = useState<UploadItem[]>(() =>
+    initialMedia.map(summaryToItem),
+  );
+  const itemsRef = useRef(items);
+  const queueRef = useRef<UploadItem[]>([]);
+  const activeRef = useRef(0);
+  const processQueueRef = useRef<(() => Promise<void>) | null>(null);
+
+  useEffect(() => {
+    itemsRef.current = items;
+  }, [items]);
+
+  const patchItem = useCallback((localId: string, patch: Partial<UploadItem>) => {
+    setItems((prev) => {
+      const next = prev.map((item) =>
+        item.localId === localId ? { ...item, ...patch } : item,
+      );
+      itemsRef.current = next;
+      return next;
+    });
+  }, []);
+
+  const countByKind = useCallback((kind: "image" | "video") => {
+    return itemsRef.current.filter(
+      (i) => i.kind === kind && i.status !== "failed",
+    ).length;
+  }, []);
+
+  const processQueue = useCallback(async () => {
+    if (!memoryId) return;
+
+    while (
+      activeRef.current < UPLOAD_CONCURRENCY &&
+      queueRef.current.length > 0
+    ) {
+      const job = queueRef.current.shift();
+      if (!job?.file) continue;
+
+      activeRef.current += 1;
+      const { localId, file } = job;
+      let mediaId: string | undefined;
+
+      try {
+        const kind = getMediaKind(file.type);
+        if (!kind) throw new Error("Định dạng không hỗ trợ.");
+
+        patchItem(localId, { status: "uploading", progress: 0, kind });
+
+        const prepared = await prepareMediaUpload({
+          memoryId,
+          clientDraftKey,
+          fileName: file.name,
+          mimeType: file.type,
+          fileSize: file.size,
+          imageCount: countByKind("image"),
+          videoCount: countByKind("video"),
+        });
+
+        if (!prepared.ok) {
+          throw new Error(prepared.error);
+        }
+
+        mediaId = prepared.data.mediaId;
+        const { bucket, storagePath, signedUrl } = prepared.data;
+        patchItem(localId, { mediaId });
+
+        await uploadWithProgress(signedUrl, file, (percent) => {
+          patchItem(localId, { progress: percent });
+        });
+
+        const completed = await completeMediaUpload({
+          memoryId,
+          clientDraftKey,
+          mediaId,
+          bucket,
+          storagePath,
+        });
+
+        if (!completed.ok) {
+          throw new Error(completed.error);
+        }
+
+        patchItem(localId, {
+          status: "ready",
+          progress: 100,
+          remoteUrl: completed.data.publicUrl,
+        });
+      } catch (e) {
+        const message = e instanceof Error ? e.message : "Upload thất bại.";
+        if (mediaId) {
+          void failMediaUpload({ memoryId, clientDraftKey, mediaId });
+        }
+        patchItem(localId, { status: "failed", error: message });
+      } finally {
+        activeRef.current -= 1;
+      }
+    }
+
+    if (queueRef.current.length > 0 && activeRef.current < UPLOAD_CONCURRENCY) {
+      void processQueueRef.current?.();
+    }
+  }, [memoryId, clientDraftKey, countByKind, patchItem]);
+
+  useEffect(() => {
+    processQueueRef.current = processQueue;
+  }, [processQueue]);
+
+  const enqueueFiles = useCallback(
+    (files: FileList | File[]) => {
+      if (!memoryId) return;
+
+      const list = Array.from(files);
+      const newItems: UploadItem[] = [];
+
+      for (const file of list) {
+        const kind = getMediaKind(file.type);
+        if (!kind) continue;
+        newItems.push({
+          localId: crypto.randomUUID(),
+          file,
+          kind,
+          status: "queued",
+          progress: 0,
+          previewUrl: URL.createObjectURL(file),
+        });
+      }
+
+      if (newItems.length === 0) return;
+
+      setItems((prev) => {
+        const next = [...prev, ...newItems];
+        itemsRef.current = next;
+        return next;
+      });
+      queueRef.current.push(...newItems);
+      void processQueueRef.current?.();
+    },
+    [memoryId],
+  );
+
+  const removeItem = useCallback(
+    async (localId: string) => {
+      const item = itemsRef.current.find((i) => i.localId === localId);
+      if (!item) return;
+
+      if (item.previewUrl?.startsWith("blob:")) {
+        URL.revokeObjectURL(item.previewUrl);
+      }
+
+      if (item.mediaId && memoryId) {
+        await deleteMedia({
+          memoryId,
+          clientDraftKey,
+          mediaId: item.mediaId,
+        });
+      }
+
+      setItems((prev) => {
+        const next = prev.filter((i) => i.localId !== localId);
+        itemsRef.current = next;
+        return next;
+      });
+    },
+    [memoryId, clientDraftKey],
+  );
+
+  const retryItem = useCallback(
+    (localId: string) => {
+      const item = itemsRef.current.find((i) => i.localId === localId);
+      if (!item?.file) return;
+      patchItem(localId, { status: "queued", error: undefined, progress: 0 });
+      queueRef.current.push({ ...item, status: "queued" });
+      void processQueueRef.current?.();
+    },
+    [patchItem],
+  );
+
+  const hasUploading = items.some(
+    (i) => i.status === "queued" || i.status === "uploading",
+  );
+
+  return {
+    items,
+    enqueueFiles,
+    removeItem,
+    retryItem,
+    hasUploading,
+  };
+}
