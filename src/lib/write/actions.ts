@@ -204,8 +204,6 @@ export async function prepareMediaUpload(input: {
     mediaId: string;
     bucket: string;
     storagePath: string;
-    signedUrl: string;
-    token: string;
   }>
 > {
   const verified = await verifyDraftMemory(input.memoryId, input.clientDraftKey);
@@ -249,26 +247,12 @@ export async function prepareMediaUpload(input: {
     return { ok: false, error: insertError.message };
   }
 
-  const { data: signed, error: signError } = await supabase.storage
-    .from(bucket)
-    .createSignedUploadUrl(storagePath);
-
-  if (signError || !signed) {
-    await supabase.from("media").delete().eq("id", mediaId);
-    return {
-      ok: false,
-      error: signError?.message ?? "Không tạo được đường dẫn gửi ảnh. Thử lại nhé.",
-    };
-  }
-
   return {
     ok: true,
     data: {
       mediaId,
       bucket,
       storagePath,
-      signedUrl: signed.signedUrl,
-      token: signed.token,
     },
   };
 }

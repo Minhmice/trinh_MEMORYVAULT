@@ -52,6 +52,12 @@ function supabaseRemotePatterns(): RemotePattern[] {
 const supabasePatterns = supabaseRemotePatterns();
 
 const nextConfig: NextConfig = {
+  experimental: {
+    serverActions: {
+      bodySizeLimit: "500mb",
+    },
+    proxyClientMaxBodySize: "500mb",
+  },
   async redirects() {
     return [
       { source: "/write", destination: "/", permanent: false },

@@ -11,7 +11,7 @@ import {
 import { UPLOAD_CONCURRENCY } from "@/lib/write/constants";
 import { uploadErrors } from "@/lib/mock";
 import { createPreviewUrl } from "@/lib/write/heic-preview";
-import { uploadWithProgress } from "@/lib/write/upload-client";
+import { uploadMediaViaApi } from "@/lib/write/upload-client";
 import { resolveFileMedia } from "@/lib/write/validation";
 
 export type UploadItem = {
@@ -124,12 +124,23 @@ export function useMediaUpload(
         }
 
         mediaId = prepared.data.mediaId;
-        const { bucket, storagePath, signedUrl } = prepared.data;
+        const { bucket, storagePath } = prepared.data;
         patchItem(localId, { mediaId });
 
-        await uploadWithProgress(signedUrl, file, (percent) => {
-          patchItem(localId, { progress: percent });
-        }, resolved.mimeType);
+        await uploadMediaViaApi(
+          {
+            file,
+            memoryId,
+            clientDraftKey,
+            mediaId,
+            bucket,
+            storagePath,
+            mimeType: resolved.mimeType,
+          },
+          (percent) => {
+            patchItem(localId, { progress: percent });
+          },
+        );
 
         const completed = await completeMediaUpload({
           memoryId,
